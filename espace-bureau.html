@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace bureau – À THOUARS DE JOUER</title><link rel="stylesheet" href="style.css">
+<style>
+.bureau{max-width:900px;margin:auto}.panel{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:24px;margin:22px 0}
+.bureau h2{color:#087b88}.field{display:grid;gap:6px;margin:14px 0}.field input,.field textarea{font:inherit;padding:12px;border:1px solid #b8cbcd;border-radius:4px;width:100%}.field textarea{min-height:110px;resize:vertical}
+.primary,.secondary,.danger{font:inherit;border:0;border-radius:4px;padding:11px 16px;cursor:pointer}.primary{background:#087b88;color:#fff}.secondary{background:white;border:1px solid #087b88;color:#087b88}.danger{background:#a83232;color:#fff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.news-list{display:grid;gap:12px}.news-item{background:#fff;border:1px solid var(--line);padding:16px;border-radius:6px;display:flex;justify-content:space-between;gap:14px;align-items:center}.actions{display:flex;gap:8px;flex-wrap:wrap}.message{min-height:1.4em;font-weight:600}.hidden{display:none!important}
+@media(max-width:600px){.news-item{align-items:flex-start;flex-direction:column}.panel{padding:18px}}
+</style></head>
+<body><header><div class="brand"><a href="./"><img src="https://athouarsdejouer.wordpress.com/wp-content/uploads/2025/06/logo-a-thouars-de-jouer-couleur-1.png" alt="Logo À THOUARS DE JOUER"></a><div><h1>À THOUARS DE JOUER</h1><p>Association de jeux de société</p></div></div><nav><a href="./">Accueil</a><a href="association.html">L’association</a><a href="espace-adherent.html">Espace adhérent</a><a href="espace-bureau.html" aria-current="page">Espace bureau</a></nav></header>
+<main id="contenu" class="bureau"><h2>Espace bureau</h2><p>Gestion des actualités du site de l’association. Cet espace est réservé aux membres autorisés du bureau.</p>
+<section class="panel" id="login-panel"><h3>Connexion du bureau</h3><form id="login-form"><div class="field"><label for="password">Mot de passe commun</label><input id="password" type="password" autocomplete="current-password" maxlength="200" required></div><button class="primary" id="login-submit">Se connecter</button><p class="message" id="login-message" role="status" aria-live="polite"></p></form><small>La vérification est réalisée côté serveur. Aucun mot de passe n’est intégré au site.</small></section>
+<section id="manager" class="hidden"><div class="toolbar"><h3>Actualités publiées</h3><button class="secondary" id="logout">Se déconnecter</button></div>
+<div class="panel"><h3 id="form-title">Ajouter une actualité</h3><form id="news-form">
+<input type="hidden" id="news-id"><div class="field"><label for="title">Titre</label><input id="title" maxlength="180" required></div>
+<div class="field"><label for="excerpt">Résumé</label><textarea id="excerpt" maxlength="500"></textarea></div>
+<div class="field"><label for="image">Adresse de l’image (facultatif)</label><input id="image" type="url" placeholder="https://…"></div>
+<div class="field"><label for="article">Lien de l’article</label><input id="article" type="url" placeholder="https://… ou articles/mon-article.html"></div>
+<div class="field"><label for="date">Date de publication</label><input id="date" type="date" required></div>
+<div class="actions"><button class="primary" type="submit" id="save">Publier l’actualité</button><button class="secondary hidden" type="button" id="cancel-edit">Annuler la modification</button></div><p class="message" id="form-message" role="status"></p></form></div>
+<div class="news-list" id="news-list"></div></section></main>
+<footer><div class="footlinks"><a href="./">Accueil</a><a href="espace-adherent.html">Espace adhérent</a><a href="mentions-legales.html">Mentions légales</a></div></footer>
+<script src="config.js"></script><script>
+(()=>{"use strict";
+const endpoint=window.SUPABASE_URL+"/functions/v1/bureau-news", key=window.SUPABASE_PUBLISHABLE_KEY;
+const $=id=>document.getElementById(id);let token="";
+async function call(action,data={},auth=true){const headers={"Content-Type":"application/json","apikey":key};if(auth&&token)headers["x-bureau-token"]=token;const r=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify({action,...data})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.message||"Une erreur est survenue.");return j;}
+function say(id,msg){$(id).textContent=msg;}
+function resetForm(){$("news-form").reset();$("news-id").value="";$("date").value=new Date().toISOString().slice(0,10);$("form-title").textContent="Ajouter une actualité";$("save").textContent="Publier l’actualité";$("cancel-edit").classList.add("hidden");}
+function edit(item){$("news-id").value=item.id;$("title").value=item.title;$("excerpt").value=item.excerpt||"";$("image").value=item.image_url||"";$("article").value=item.article_url||"";$("date").value=item.published_at;$("form-title").textContent="Modifier l’actualité";$("save").textContent="Enregistrer les modifications";$("cancel-edit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+async function load(){const {items=[]}=await call("list");$("news-list").innerHTML="";if(!items.length){$("news-list").textContent="Aucune actualité enregistrée.";return;}for(const item of items){const row=document.createElement("article");row.className="news-item";const title=document.createElement("strong");title.textContent=item.title;const date=document.createElement("span");date.textContent=new Date(item.published_at+"T12:00:00").toLocaleDateString("fr-FR");const info=document.createElement("div");info.append(title,date);const actions=document.createElement("div");actions.className="actions";const editBtn=document.createElement("button");editBtn.className="secondary";editBtn.textContent="Modifier";editBtn.onclick=()=>edit(item);const del=document.createElement("button");del.className="danger";del.textContent="Supprimer";del.onclick=async()=>{if(!confirm("Supprimer cette actualité ?"))return;try{await call("delete",{id:item.id});await load();}catch(e){alert(e.message);}};actions.append(editBtn,del);row.append(info,actions);$("news-list").append(row);}}
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-submit").disabled=true;say("login-message","Vérification…");try{const result=await call("login",{password:$("password").value},false);token=result.token;$("password").value="";$("login-panel").classList.add("hidden");$("manager").classList.remove("hidden");await load();}catch(err){say("login-message",err.message);}finally{$("login-submit").disabled=false;}});
+$("news-form").addEventListener("submit",async e=>{e.preventDefault();const id=$("news-id").value;const item={title:$("title").value.trim(),excerpt:$("excerpt").value.trim(),image_url:$("image").value.trim(),article_url:$("article").value.trim(),published_at:$("date").value};try{await call(id?"update":"create",id?{id,item}:{item});say("form-message","Actualité enregistrée.");resetForm();await load();}catch(err){say("form-message",err.message);}});
+$("cancel-edit").onclick=resetForm;$("logout").onclick=()=>{token="";$("manager").classList.add("hidden");$("login-panel").classList.remove("hidden");say("login-message","Vous êtes déconnecté.");};
+$("date").value=new Date().toISOString().slice(0,10);
+})();
+</script></body></html>
