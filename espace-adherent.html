@@ -3,21 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Espace adhérent de l’association À Thouars De Jouer : agenda, statuts et documents réservés aux adhérents.">
+  <meta name="description" content="Espace adhérent sécurisé de l’association À Thouars De Jouer.">
   <title>Espace adhérent – À THOUARS DE JOUER</title>
   <link rel="icon" type="image/png" href="https://athouarsdejouer.wordpress.com/wp-content/uploads/2025/06/logo-a-thouars-de-jouer-couleur-1.png">
   <link rel="stylesheet" href="style.css">
   <style>
-    .member-page{max-width:900px;margin:0 auto}
+    .member-page{max-width:920px;margin:0 auto}
     .member-page h2{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 1rem}
     .member-page>p{font-size:1.05rem;line-height:1.7}
-    .member-section{margin:1.7rem 0;padding:1.2rem 1.4rem;border:1px solid var(--line);border-radius:4px;background:#fff}
-    .member-section h3{margin:0 0 .65rem;color:#087b88;font-size:1.18rem}
-    .member-section p{line-height:1.65;margin:.35rem 0}
-    .member-section a{color:#087b88;overflow-wrap:anywhere}
-    .member-access{margin:2rem 0;padding:1.4rem;background:var(--soft);text-align:center;border-radius:4px}
-    .member-access a{display:inline-block;background:#087b88;color:#fff;text-decoration:none;padding:.8rem 1.2rem;border-radius:4px;font-weight:bold}
-    .member-note{font-size:.92rem;color:#627174}
+    .login-card{max-width:560px;margin:2rem auto;padding:clamp(1.3rem,4vw,2rem);background:var(--soft);border:1px solid var(--line);border-radius:8px}
+    .login-card h3{margin:0 0 .6rem;color:#087b88;font-size:1.35rem}
+    .login-card p{line-height:1.6}
+    .password-label{display:block;font-weight:700;margin:1.15rem 0 .45rem}
+    .password-row{display:flex;gap:.5rem}
+    .password-row input{min-width:0;flex:1;padding:.85rem 1rem;border:1px solid #b8cbcd;border-radius:4px;font:inherit;background:#fff}
+    .password-row button{border:1px solid #087b88;background:white;color:#087b88;padding:.65rem .85rem;border-radius:4px;font:inherit;cursor:pointer}
+    .login-submit{width:100%;margin-top:1rem;padding:.9rem 1rem;border:0;border-radius:4px;background:#087b88;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .login-submit:disabled{opacity:.65;cursor:wait}
+    .login-message{min-height:1.5rem;margin:.75rem 0 0;font-weight:600}
+    .login-message.error{color:#a01818}
+    .login-message.success{color:#087b3f}
+    .security-note{font-size:.9rem;color:#627174;margin:1rem 0 0}
+    .member-content{margin:2rem 0}
+    .member-content h3{margin:0 0 1rem;color:#087b88}
+    .member-resources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .member-resource{padding:1.2rem;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:0}
+    .member-resource h4{margin:0 0 .45rem;font-size:1.08rem}
+    .member-resource p{margin:0 0 .9rem;line-height:1.5;color:#536366}
+    .member-resource a{display:inline-block;color:#087b88;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+    .member-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}
+    .logout-button{border:1px solid #087b88;background:#fff;color:#087b88;padding:.6rem .9rem;border-radius:4px;font:inherit;cursor:pointer}
+    @media(max-width:680px){.member-resources{grid-template-columns:1fr}.password-row{flex-direction:column}.password-row button{align-self:flex-end}.member-toolbar{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
 <body>
@@ -44,49 +60,39 @@
       <a href="./mentions-legales.html">Mentions légales</a>
     </nav>
   </header>
+
   <main id="contenu">
     <article class="member-page">
       <h2>Espace adhérent</h2>
-      <p>Accédez ici à tous les documents partagés de l’association : agenda, statuts et règlement intérieur, comptes-rendus de commission, procès-verbaux de conseil d’administration, dossiers d’assemblées générales…</p>
+      <p>Accédez aux documents partagés de l’association : agenda, statuts et règlement intérieur, comptes-rendus des commissions, procès-verbaux du conseil d’administration et dossiers des assemblées générales.</p>
 
-      <section class="member-section">
-        <h3>Agenda de l’association</h3>
-        <p>Vous pouvez vous abonner à l’agenda en copiant et collant l’adresse suivante dans votre application :</p>
-        <p><a href="https://calendar.google.com/calendar/ical/athouarsdejouer%40gmail.com/public/basic.ics">https://calendar.google.com/calendar/ical/athouarsdejouer%40gmail.com/public/basic.ics</a></p>
+      <section class="login-card" id="member-login-panel">
+        <h3>Accès réservé aux adhérents</h3>
+        <p>Saisissez le mot de passe de l’association pour afficher les ressources partagées.</p>
+        <form id="member-login-form">
+          <label class="password-label" for="member-password">Mot de passe</label>
+          <div class="password-row">
+            <input id="member-password" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Saisissez votre mot de passe">
+            <button type="button" id="toggle-password" aria-controls="member-password" aria-pressed="false">Afficher</button>
+          </div>
+          <button type="submit" class="login-submit" id="login-submit">Se connecter</button>
+          <p class="login-message" id="login-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="security-note">La vérification est effectuée côté serveur. Le mot de passe n’est pas enregistré dans cette page.</p>
       </section>
 
-      <section class="member-section">
-        <h3>Statuts</h3>
-        <p>Document réservé aux adhérents.</p>
+      <section class="member-content" id="member-content" hidden aria-live="polite">
+        <div class="member-toolbar">
+          <div>
+            <h3>Documents partagés</h3>
+            <p>Votre accès est validé. Sélectionnez une ressource ci-dessous.</p>
+          </div>
+          <button type="button" class="logout-button" id="member-logout">Se déconnecter</button>
+        </div>
+        <div class="member-resources" id="member-resources"></div>
       </section>
-
-      <section class="member-section">
-        <h3>Règlement intérieur</h3>
-        <p>Document réservé aux adhérents.</p>
-      </section>
-
-      <section class="member-section">
-        <h3>Commissions</h3>
-        <p>Accès aux comptes-rendus des commissions.</p>
-      </section>
-
-      <section class="member-section">
-        <h3>Conseils d’Administration</h3>
-        <p>Accès aux procès-verbaux de conseil d’administration.</p>
-      </section>
-
-      <section class="member-section">
-        <h3>Assemblées générales</h3>
-        <p>Accès aux dossiers d’assemblées générales.</p>
-      </section>
-
-      <div class="member-access">
-        <p><strong>Accès protégé aux documents</strong></p>
-        <p>Pour consulter et télécharger les documents réservés, connectez-vous à l’espace adhérent protégé de l’association.</p>
-        <a href="https://athouarsdejouer.wordpress.com/espace-membre/" target="_blank" rel="noopener noreferrer">Accéder à l’espace adhérent protégé</a>
-        <p class="member-note">La connexion reste gérée par WordPress. Aucun mot de passe n’est enregistré dans le code public du site.</p>
-      </div>
     </article>
+
     <section class="newsletter">
       <h2>Notre newsletter</h2>
       <form action="https://athouarsdejouer.wordpress.com/" method="get">
@@ -95,6 +101,7 @@
       </form>
     </section>
   </main>
+
   <footer>
     <div class="brand foot">
       <img src="https://athouarsdejouer.wordpress.com/wp-content/uploads/2025/06/logo-a-thouars-de-jouer-couleur-1.png" alt="">
@@ -118,5 +125,147 @@
     </div>
     <p class="copyright">© Solutions Job 2026 – tous droits réservés</p>
   </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SUPABASE_URL = "https://caqghciujoyncsudltgr.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__ecJtcV5maQJbpJjRrHVig_Rf4jZc7V";
+
+      const form = document.getElementById("member-login-form");
+      const passwordInput = document.getElementById("member-password");
+      const toggleButton = document.getElementById("toggle-password");
+      const submitButton = document.getElementById("login-submit");
+      const message = document.getElementById("login-message");
+      const loginPanel = document.getElementById("member-login-panel");
+      const memberContent = document.getElementById("member-content");
+      const resourcesContainer = document.getElementById("member-resources");
+      const logoutButton = document.getElementById("member-logout");
+
+      function showMessage(text, kind) {
+        message.textContent = text;
+        message.className = "login-message" + (kind ? " " + kind : "");
+      }
+
+      function renderResources(resources) {
+        resourcesContainer.replaceChildren();
+
+        for (const resource of resources) {
+          if (!resource || typeof resource.title !== "string" ||
+              typeof resource.description !== "string" ||
+              typeof resource.url !== "string") {
+            continue;
+          }
+
+          let parsedUrl;
+          try {
+            parsedUrl = new URL(resource.url);
+          } catch {
+            continue;
+          }
+
+          if (parsedUrl.protocol !== "https:" ||
+              !["calendar.google.com", "drive.google.com"].includes(parsedUrl.hostname)) {
+            continue;
+          }
+
+          const card = document.createElement("article");
+          card.className = "member-resource";
+
+          const title = document.createElement("h4");
+          title.textContent = resource.title;
+
+          const description = document.createElement("p");
+          description.textContent = resource.description;
+
+          const link = document.createElement("a");
+          link.href = parsedUrl.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Ouvrir la ressource";
+
+          card.append(title, description, link);
+          resourcesContainer.append(card);
+        }
+      }
+
+      toggleButton.addEventListener("click", () => {
+        const showPassword = passwordInput.type === "password";
+        passwordInput.type = showPassword ? "text" : "password";
+        toggleButton.textContent = showPassword ? "Masquer" : "Afficher";
+        toggleButton.setAttribute("aria-pressed", String(showPassword));
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const password = passwordInput.value;
+        if (!password) {
+          showMessage("Veuillez saisir le mot de passe.", "error");
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Vérification…";
+        showMessage("", "");
+
+        try {
+          const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/atdj_member_login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_PUBLISHABLE_KEY
+            },
+            body: JSON.stringify({ p_password: password })
+          });
+
+          let result;
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error("Réponse du serveur illisible.");
+          }
+
+          if (!response.ok) {
+            throw new Error("Le service de connexion est momentanément indisponible.");
+          }
+
+          if (result && result.ok === true && Array.isArray(result.resources)) {
+            renderResources(result.resources);
+            loginPanel.hidden = true;
+            memberContent.hidden = false;
+            passwordInput.value = "";
+            passwordInput.type = "password";
+            toggleButton.textContent = "Afficher";
+            toggleButton.setAttribute("aria-pressed", "false");
+            memberContent.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            showMessage(
+              result && typeof result.message === "string"
+                ? result.message
+                : "Mot de passe incorrect.",
+              "error"
+            );
+            passwordInput.select();
+          }
+        } catch (error) {
+          showMessage(error instanceof Error ? error.message : "Une erreur est survenue. Réessayez.", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Se connecter";
+        }
+      });
+
+      logoutButton.addEventListener("click", () => {
+        resourcesContainer.replaceChildren();
+        memberContent.hidden = true;
+        loginPanel.hidden = false;
+        form.reset();
+        showMessage("Vous êtes déconnecté de cette page.", "success");
+        passwordInput.focus();
+      });
+    })();
+  </script>
 </body>
 </html>
