@@ -58,3 +58,26 @@ html[data-theme="dark"] header>.brand{
   header>.brand{gap:12px;padding:12px 15px;margin-top:16px}
   header>.brand img{flex-basis:82px}
 }
+
+
+/* Bandeau logo et titre assorti au dégradé du site des parties */
+header>.brand{
+  background:linear-gradient(115deg,#6c4bff,#9a71ff 60%,#ff83c3)!important;
+  border:0!important;
+  border-radius:22px!important;
+  padding:16px 24px 16px 16px!important;
+  box-shadow:0 12px 28px rgba(108,75,255,.22)!important;
+}
+header>.brand h1,
+header>.brand p{
+  color:#fff!important;
+}
+header>.brand img{
+  background:#fff;
+  border-radius:50%;
+  padding:5px;
+  box-shadow:0 3px 12px rgba(41,35,68,.18);
+}
+@media(max-width:760px){
+  header>.brand{border-radius:18px!important;padding:12px 15px!important}
+}
