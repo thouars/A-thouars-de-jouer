@@ -31,3 +31,30 @@ html[data-theme="dark"] .theme-toggle{background:#263438!important;color:#fff!im
 @media(max-width:600px){.theme-toggle{top:10px;right:10px;width:44px;height:44px}}
 
 .theme-toggle .theme-icon{display:block;width:25px;height:25px;min-width:25px;min-height:25px;overflow:visible}
+
+
+/* Encadré visuel du logo et du nom de l’association */
+header>.brand{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  width:fit-content;
+  max-width:100%;
+  margin:20px 0 12px;
+  padding:14px 22px 14px 16px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 5px 18px rgba(0,0,0,.07);
+}
+header>.brand img{flex:0 0 118px}
+header>.brand>div{min-width:0}
+html[data-theme="dark"] header>.brand{
+  background:#20292c;
+  border-color:#39484c;
+  box-shadow:0 5px 18px rgba(0,0,0,.2);
+}
+@media(max-width:760px){
+  header>.brand{gap:12px;padding:12px 15px;margin-top:16px}
+  header>.brand img{flex-basis:82px}
+}
