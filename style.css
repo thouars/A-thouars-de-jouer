@@ -29,3 +29,5 @@ html[data-theme="dark"] .secondary{background:#263438!important;color:#edf4f4!im
 .theme-toggle{position:fixed!important;z-index:10000;top:14px;right:18px;margin:0!important;width:48px;height:48px;padding:0!important;display:grid!important;place-items:center;border:1px solid #9aa!important;border-radius:50%!important;background:#fff!important;color:#172a2d!important;box-shadow:0 3px 14px #0002;font-size:23px!important;cursor:pointer}
 html[data-theme="dark"] .theme-toggle{background:#263438!important;color:#fff!important;border-color:#60777d!important}
 @media(max-width:600px){.theme-toggle{top:10px;right:10px;width:44px;height:44px}}
+
+.theme-toggle .theme-icon{display:block;width:25px;height:25px;min-width:25px;min-height:25px;overflow:visible}
